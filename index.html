@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>NYOKA APEX</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- First-Time Animated Intro Splash -->
+  <div id="intro-screen" class="intro-overlay hidden">
+    <div class="emblem-box">
+      <svg class="nyoka-emblem" viewBox="0 0 140 160" width="130" height="150">
+        <!-- Kenyan Shield Silhouette -->
+        <path class="shield-path" d="M70 10 C110 30, 125 65, 125 80 C125 95, 110 130, 70 150 C30 130, 15 95, 15 80 C15 65, 30 30, 70 10 Z" />
+        <!-- Crossed Spears -->
+        <line class="spear-path" x1="25" y1="20" x2="115" y2="140" />
+        <line class="spear-path" x1="115" y1="20" x2="25" y2="140" />
+        <!-- Coiled Apex Serpent -->
+        <path class="serpent-path" d="M70 125 C45 125, 42 102, 70 98 C98 94, 98 72, 70 68 C45 64, 48 44, 72 42 L84 36" />
+        <circle class="serpent-eye" cx="76" cy="39" r="2.5" />
+      </svg>
+      <h1 class="intro-title">NYOKA APEX</h1>
+      <p class="intro-sub">SAVANNAH PREDATOR EDITION</p>
+    </div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <div class="top-bar">
+    <div class="stats">
+      <div>Score: <span id="score">0</span></div>
+      <div id="combo-badge" class="hidden">x1</div>
+      <div><span id="species-best-label">Boa</span> Best: <span id="high-score">0</span></div>
+    </div>
+    <div class="audio-controls">
+      <button id="replay-intro-btn" class="icon-btn" title="Replay Intro">🎬</button>
+      <button id="settings-btn" class="icon-btn" title="Tune Game & Audio">⚙️</button>
+    </div>
+  </div>
+
+  <!-- Active Ability Bar -->
+  <div class="ability-bar">
+    <button id="ability-btn" class="ability-btn" disabled>
+      ⚡ <span id="ability-name">Prey Magnet</span> (<span id="ability-status">Ready</span>)
+    </button>
+    <div id="armor-badge" class="armor-badge hidden" title="Puff Adder Scale Armor">🛡️ 1</div>
+  </div>
+
+  <!-- Main Canvas & Menu Overlay -->
+  <div class="game-container">
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+    <!-- Main Menu / Game Over Overlay -->
+    <div id="overlay">
+      <div class="title-row">
+        <h2 id="status-text">NYOKA APEX</h2>
+        <span class="career-pill">Career Pts: <strong id="career-pts">0</strong></span>
+      </div>
+
+      <div class="section-label">1. Select Serpent (Unlock Apex Species)</div>
+      <div class="species-group">
+        <button class="species-btn active" data-species="boa">
+          <div>
+            <strong>Emerald Boa</strong>
+            <small>Passive: +50% Food • Power: Prey Magnet</small>
+          </div>
+          <span class="record-pill" id="rec-boa">Best: 0</span>
+        </button>
+
+        <button class="species-btn" data-species="cobra">
+          <div>
+            <strong>King Cobra</strong>
+            <small>Passive: Poison Immune • Power: Venom Spit</small>
+          </div>
+          <span class="record-pill" id="rec-cobra">Best: 0</span>
+        </button>
+
+        <button class="species-btn" data-species="mamba">
+          <div>
+            <strong>Black Mamba</strong>
+            <small>Passive: Smashes Rocks • Power: Hyper Dash</small>
+          </div>
+          <span class="record-pill" id="rec-mamba">Best: 0</span>
+        </button>
+
+        <button class="species-btn locked" data-species="adder" data-unlock="150">
+          <div>
+            <strong>Puff Adder (Kifutu) <span class="lock-tag">🔒 150 Pts</span></strong>
+            <small>Passive: 1x Fatal Armor • Power: Venom Nova</small>
+          </div>
+          <span class="record-pill" id="rec-adder">Best: 0</span>
+        </button>
+
+        <button class="species-btn locked" data-species="python" data-unlock="400">
+          <div>
+            <strong>Rock Python (Chatu) <span class="lock-tag">🔒 400 Pts</span></strong>
+            <small>Passive: 2x Mouse Pts • Power: Titan Freeze</small>
+          </div>
+          <span class="record-pill" id="rec-python">Best: 0</span>
+        </button>
+      </div>
+
+      <div class="section-label">2. Select Habitat & Weather</div>
+      <div class="difficulty-group">
+        <button class="diff-btn" data-diff="easy">🌧️ Jungle</button>
+        <button class="diff-btn active" data-diff="medium">🌪️ Savannah</button>
+        <button class="diff-btn" data-diff="hard">🌫️ Swamp</button>
+      </div>
+
+      <button id="start-btn" class="primary-btn">Start Hunt</button>
+    </div>
+
+    <!-- Settings & Tuning Modal -->
+    <div id="settings-modal" class="hidden">
+      <h3>Game & Audio Tuning</h3>
+
+      <div class="slider-group">
+        <label>🎵 Synth Music Volume: <span id="music-vol-val">50%</span></label>
+        <input type="range" id="music-vol" min="0" max="100" value="50" />
+      </div>
+
+      <div class="slider-group">
+        <label>🔊 SFX Volume: <span id="sfx-vol-val">75%</span></label>
+        <input type="range" id="sfx-vol" min="0" max="100" value="75" />
+      </div>
+
+      <div class="slider-group">
+        <label>🦅 Hawk Attack Frequency: <span id="hawk-freq-val">Normal</span></label>
+        <input type="range" id="hawk-freq" min="1" max="3" step="1" value="2" />
+      </div>
+
+      <div class="slider-group">
+        <label>🐭 Mouse Scurry Speed: <span id="mouse-spd-val">Normal</span></label>
+        <input type="range" id="mouse-spd" min="1" max="3" step="1" value="2" />
+      </div>
+
+      <button id="close-settings-btn" class="primary-btn">Save & Close</button>
+    </div>
+  </div>
+
+  <!-- Mobile D-Pad + Power Trigger -->
+  <div class="controls-wrapper">
+    <div class="dpad-container">
+      <button class="dpad-btn up" data-dir="up">▲</button>
+      <div class="dpad-middle">
+        <button class="dpad-btn left" data-dir="left">◀</button>
+        <button class="dpad-btn pause" id="pause-btn">❚❚</button>
+        <button class="dpad-btn right" data-dir="right">▶</button>
+      </div>
+      <button class="dpad-btn down" data-dir="down">▼</button>
+    </div>
+
+    <button id="mobile-action-btn" class="action-pad-btn" title="Trigger Ability (E)">
+      ⚡<span>POWER</span>
+    </button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

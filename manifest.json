@@ -1,0 +1,18 @@
+{
+  "name": "NYOKA APEX",
+  "short_name": "Nyoka Apex",
+  "description": "Savannah Predator Snake Game with Kenyan Apex Species & Weather",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 160'><rect width='140' height='160' fill='%230b1120'/><path fill='%23dc2626' d='M70 10 C110 30, 125 65, 125 80 C125 95, 110 130, 70 150 C30 130, 15 95, 15 80 C15 65, 30 30, 70 10 Z'/><path fill='none' stroke='%2316a34a' stroke-width='10' stroke-linecap='round' d='M70 125 C45 125, 42 102, 70 98 C98 94, 98 72, 70 68 C45 64, 48 44, 72 42 L84 36'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
