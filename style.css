@@ -13,21 +13,29 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 100dvh;
-  padding: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)) 12px;
   touch-action: manipulation;
+  overflow-x: hidden;
 }
 
-/* --- First-Launch Animated Intro --- */
+@media (min-width: 600px) {
+  body {
+    justify-content: center;
+  }
+}
+
+/* --- Animated Intro Splash (Desktop & Mobile App) --- */
 .intro-overlay {
   position: fixed;
   inset: 0;
   background: radial-gradient(circle at center, #1e1b18 0%, #090d16 100%);
-  z-index: 999;
+  z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
   transition: opacity 0.6s ease;
 }
 
@@ -41,15 +49,23 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+.nyoka-emblem {
+  width: clamp(115px, 34vw, 150px);
+  height: auto;
+  filter: drop-shadow(0 8px 24px rgba(220, 38, 38, 0.35));
 }
 
 .shield-path {
-  fill: rgba(185, 28, 28, 0.18);
+  fill: rgba(185, 28, 28, 0.22);
   stroke: #dc2626;
   stroke-width: 4;
   stroke-dasharray: 420;
   stroke-dashoffset: 420;
-  animation: drawStroke 1.2s ease forwards;
+  animation: drawStroke 1.1s ease forwards;
 }
 
 .spear-path {
@@ -58,7 +74,7 @@ body {
   stroke-linecap: round;
   stroke-dasharray: 160;
   stroke-dashoffset: 160;
-  animation: drawStroke 0.8s ease 0.4s forwards;
+  animation: drawStroke 0.75s ease 0.35s forwards;
 }
 
 .serpent-path {
@@ -68,35 +84,36 @@ body {
   stroke-linecap: round;
   stroke-dasharray: 240;
   stroke-dashoffset: 240;
-  animation: drawStroke 1.1s ease 0.7s forwards;
+  animation: drawStroke 1s ease 0.65s forwards;
 }
 
 .serpent-eye {
   fill: #facc15;
   opacity: 0;
-  animation: fadeIn 0.4s ease 1.6s forwards;
+  animation: fadeIn 0.35s ease 1.45s forwards;
 }
 
 .intro-title {
-  margin-top: 10px;
-  font-size: 2.1rem;
-  letter-spacing: 4px;
+  margin-top: 14px;
+  font-size: clamp(1.75rem, 7.5vw, 2.35rem);
+  letter-spacing: clamp(2px, 1vw, 5px);
   font-weight: 900;
-  background: linear-gradient(90deg, #dc2626, #f8fafc, #16a34a);
+  white-space: nowrap;
+  background: linear-gradient(90deg, #ef4444, #f8fafc, #22c55e);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   opacity: 0;
   transform: translateY(10px);
-  animation: slideUp 0.7s ease 1.1s forwards;
+  animation: slideUp 0.65s ease 1s forwards;
 }
 
 .intro-sub {
-  font-size: 0.75rem;
-  letter-spacing: 3px;
+  font-size: clamp(0.68rem, 2.8vw, 0.8rem);
+  letter-spacing: 2.5px;
   color: #facc15;
-  margin-top: 4px;
+  margin-top: 6px;
   opacity: 0;
-  animation: fadeIn 0.7s ease 1.5s forwards;
+  animation: fadeIn 0.65s ease 1.35s forwards;
 }
 
 @keyframes drawStroke { to { stroke-dashoffset: 0; } }
@@ -116,8 +133,8 @@ body {
 .stats {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.95rem;
+  gap: 8px;
+  font-size: 0.92rem;
   font-weight: bold;
 }
 
@@ -129,7 +146,7 @@ body {
   color: #fff;
   padding: 2px 7px;
   border-radius: 12px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
 }
 
 .hidden { display: none !important; }
@@ -146,8 +163,7 @@ body {
   padding: 6px 9px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 0.95rem;
-  transition: background 0.15s, border-color 0.15s;
+  font-size: 0.92rem;
 }
 
 .icon-btn.active-toggle {
@@ -165,13 +181,13 @@ body {
 
 .ability-btn {
   flex: 1;
-  padding: 8px 12px;
+  padding: 8px 10px;
   background: linear-gradient(90deg, #0284c7, #6366f1);
   border: 1px solid #38bdf8;
   border-radius: 8px;
   color: #fff;
   font-weight: bold;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
@@ -216,26 +232,25 @@ canvas {
   touch-action: none;
 }
 
-/* Let menu flow naturally so mobile never clips top or bottom */
 .game-container.menu-open canvas {
   position: absolute;
   inset: 0;
   height: 100%;
-  opacity: 0.2;
+  opacity: 0.15;
   pointer-events: none;
 }
 
 #overlay, #settings-modal {
   position: relative;
   width: 100%;
-  background: rgba(15, 23, 42, 0.96);
+  background: rgba(15, 23, 42, 0.97);
   border: 2px solid #334155;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 16px;
-  gap: 10px;
+  padding: 12px 14px;
+  gap: 8px;
   z-index: 10;
 }
 
@@ -246,32 +261,30 @@ canvas {
 }
 
 #overlay h2 {
-  font-size: 1.35rem;
-  letter-spacing: 0.5px;
+  font-size: 1.2rem;
   color: #38bdf8;
 }
 
 .career-pill {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   background: #1e293b;
   border: 1px solid #facc15;
   color: #fde047;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 14px;
 }
 
 .section-label {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.7px;
   color: #94a3b8;
-  margin-top: 2px;
 }
 
 .species-group {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   width: 100%;
 }
 
@@ -280,27 +293,24 @@ canvas {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 9px 12px;
+  padding: 7px 10px;
   background: #1e293b;
   border: 1.5px solid #334155;
   border-radius: 8px;
   color: #e2e8f0;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.15s, background 0.15s;
 }
 
 .species-btn strong {
   display: block;
-  font-size: 0.88rem;
-  margin-bottom: 2px;
+  font-size: 0.84rem;
 }
 
 .species-btn small {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: #94a3b8;
-  line-height: 1.25;
 }
 
 .species-btn.locked {
@@ -310,15 +320,14 @@ canvas {
 
 .lock-tag {
   color: #facc15;
-  font-size: 0.74rem;
-  margin-left: 4px;
+  font-size: 0.7rem;
 }
 
 .record-pill {
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   background: #0f172a;
   color: #facc15;
-  padding: 4px 8px;
+  padding: 3px 7px;
   border-radius: 6px;
   font-weight: bold;
   white-space: nowrap;
@@ -335,14 +344,14 @@ canvas {
 
 .difficulty-group {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
 }
 
 .diff-btn {
   flex: 1;
-  padding: 9px 6px;
-  font-size: 0.82rem;
+  padding: 8px 4px;
+  font-size: 0.78rem;
   font-weight: 600;
   color: #cbd5e1;
   background-color: #1e293b;
@@ -359,41 +368,37 @@ canvas {
 
 .primary-btn {
   width: 100%;
-  padding: 12px 24px;
-  font-size: 1rem;
+  padding: 11px 20px;
+  font-size: 0.96rem;
   font-weight: bold;
   color: #0b1120;
   background-color: #4ade80;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  margin-top: 4px;
-}
-
-.primary-btn:hover {
-  background-color: #22c55e;
+  margin-top: 2px;
 }
 
 /* --- Settings Sliders --- */
 #settings-modal h3 {
   color: #38bdf8;
   text-align: center;
-  margin-bottom: 4px;
+  font-size: 1.1rem;
 }
 
 .slider-group {
   width: 100%;
   text-align: left;
   background: #1e293b;
-  padding: 10px 12px;
+  padding: 9px 11px;
   border-radius: 8px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .slider-group label {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .slider-group input[type="range"] {
@@ -407,7 +412,7 @@ canvas {
   align-items: center;
   justify-content: center;
   gap: 28px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .dpad-container {
@@ -423,13 +428,13 @@ canvas {
 }
 
 .dpad-btn {
-  width: 52px;
-  height: 46px;
+  width: 50px;
+  height: 44px;
   background: #1e293b;
   border: 2px solid #334155;
   border-radius: 12px;
   color: #f8fafc;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   cursor: pointer;
 }
 
@@ -439,13 +444,13 @@ canvas {
 }
 
 .action-pad-btn {
-  width: 72px;
-  height: 72px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   background: radial-gradient(circle, #0284c7, #1e3a8a);
   border: 3px solid #38bdf8;
   color: #fff;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: bold;
   cursor: pointer;
   display: flex;
@@ -456,6 +461,6 @@ canvas {
 }
 
 .action-pad-btn span {
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   letter-spacing: 0.5px;
 }
