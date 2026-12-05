@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1120" />
   <title>NYOKA APEX</title>
+  <!-- Custom Kenyan Shield & Serpent Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 140 160'%3E%3Crect width='140' height='160' rx='28' fill='%230b1120'/%3E%3Cpath fill='%23dc2626' d='M70 12 C110 32, 124 65, 124 80 C124 95, 110 128, 70 148 C30 128, 16 95, 16 80 C16 65, 30 32, 70 12 Z'/%3E%3Cline x1='26' y1='22' x2='114' y2='138' stroke='%23f8fafc' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='114' y1='22' x2='26' y2='138' stroke='%23f8fafc' stroke-width='5' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%2316a34a' stroke-width='12' stroke-linecap='round' d='M70 124 C45 124, 42 102, 70 98 C98 94, 98 72, 70 68 C45 64, 48 44, 72 42 L84 36'/%3E%3Ccircle cx='76' cy='39' r='3.5' fill='%23facc15'/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -14,12 +16,9 @@
   <div id="intro-screen" class="intro-overlay hidden">
     <div class="emblem-box">
       <svg class="nyoka-emblem" viewBox="0 0 140 160" width="130" height="150">
-        <!-- Kenyan Shield Silhouette -->
         <path class="shield-path" d="M70 10 C110 30, 125 65, 125 80 C125 95, 110 130, 70 150 C30 130, 15 95, 15 80 C15 65, 30 30, 70 10 Z" />
-        <!-- Crossed Spears -->
         <line class="spear-path" x1="25" y1="20" x2="115" y2="140" />
         <line class="spear-path" x1="115" y1="20" x2="25" y2="140" />
-        <!-- Coiled Apex Serpent -->
         <path class="serpent-path" d="M70 125 C45 125, 42 102, 70 98 C98 94, 98 72, 70 68 C45 64, 48 44, 72 42 L84 36" />
         <circle class="serpent-eye" cx="76" cy="39" r="2.5" />
       </svg>
@@ -36,6 +35,7 @@
       <div><span id="species-best-label">Boa</span> Best: <span id="high-score">0</span></div>
     </div>
     <div class="audio-controls">
+      <button id="pad-toggle-btn" class="icon-btn" title="Show/Hide On-Screen Controls">🎮</button>
       <button id="replay-intro-btn" class="icon-btn" title="Replay Intro">🎬</button>
       <button id="settings-btn" class="icon-btn" title="Tune Game & Audio">⚙️</button>
     </div>
@@ -49,7 +49,7 @@
     <div id="armor-badge" class="armor-badge hidden" title="Puff Adder Scale Armor">🛡️ 1</div>
   </div>
 
-  <!-- Main Canvas & Menu Overlay -->
+  <!-- Main Canvas & Responsive Menu Wrapper -->
   <div class="game-container">
     <canvas id="gameCanvas" width="400" height="400"></canvas>
 
@@ -141,8 +141,8 @@
     </div>
   </div>
 
-  <!-- Mobile D-Pad + Power Trigger -->
-  <div class="controls-wrapper">
+  <!-- Contextual On-Screen D-Pad + Power Trigger (Hidden on Menus & Desktop by default) -->
+  <div id="controls-wrapper" class="controls-wrapper hidden">
     <div class="dpad-container">
       <button class="dpad-btn up" data-dir="up">▲</button>
       <div class="dpad-middle">
