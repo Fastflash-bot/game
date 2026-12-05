@@ -18,6 +18,14 @@ const diffButtons = document.querySelectorAll(".diff-btn");
 const speciesButtons = document.querySelectorAll(".species-btn");
 const dpadButtons = document.querySelectorAll(".dpad-btn[data-dir]");
 
+// Responsive Layout & Keypad Visibility Controls
+const gameContainer = document.querySelector(".game-container");
+const controlsWrapper = document.getElementById("controls-wrapper");
+const padToggleBtn = document.getElementById("pad-toggle-btn");
+
+const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+let showOnScreenPad = isTouchDevice;
+
 // Intro & Settings Elements
 const introScreen = document.getElementById("intro-screen");
 const replayIntroBtn = document.getElementById("replay-intro-btn");
@@ -33,6 +41,23 @@ const mouseSpdSlider = document.getElementById("mouse-spd");
 const gridSize = 20;
 const tileCount = canvas.width / gridSize;
 
+// --- Sync Menu & Keypad Visibility ---
+function syncLayoutVisibility() {
+  const isMenuOpen = !overlay.classList.contains("hidden") || !settingsModal.classList.contains("hidden");
+  gameContainer.classList.toggle("menu-open", isMenuOpen);
+
+  const shouldShowPad = !isMenuOpen && showOnScreenPad;
+  controlsWrapper.classList.toggle("hidden", !shouldShowPad);
+  padToggleBtn.classList.toggle("active-toggle", showOnScreenPad);
+}
+
+padToggleBtn.addEventListener("click", () => {
+  showOnScreenPad = !showOnScreenPad;
+  syncLayoutVisibility();
+});
+
+syncLayoutVisibility();
+
 // --- Register PWA Service Worker ---
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -43,7 +68,6 @@ function playIntroAnimation(force = false) {
   const hasSeenIntro = localStorage.getItem("nyokaApexIntroSeen");
   if (!hasSeenIntro || force) {
     introScreen.classList.remove("hidden", "fade-out");
-    // Restart SVG animations on replay
     const svg = introScreen.querySelector("svg");
     svg.replaceWith(svg.cloneNode(true));
 
@@ -123,7 +147,7 @@ const SPECIES = {
     mouseMultiplier: 1.0,
     poisonImmune: true,
     rockBreaker: false,
-    hasScaleArmor: true, // Survives 1 fatal hit per hunt!
+    hasScaleArmor: true,
     cooldownTicks: 75,
     durationTicks: 1,
     unlockCost: 150
@@ -137,7 +161,7 @@ const SPECIES = {
     patternColor: "#bef264",
     eyeColor: "#facc15",
     foodMultiplier: 1.0,
-    mouseMultiplier: 2.0, // Double points on scurrying mice!
+    mouseMultiplier: 2.0,
     poisonImmune: false,
     rockBreaker: true,
     hasScaleArmor: false,
@@ -196,7 +220,6 @@ const DIFFICULTIES = {
   }
 };
 
-// Persistent Progression & Tuning Settings
 let careerPoints = Number(localStorage.getItem("nyokaCareerPoints")) || 0;
 let speciesHighScores = JSON.parse(localStorage.getItem("nyokaSpeciesScores")) || {
   boa: 0,
@@ -209,8 +232,8 @@ let speciesHighScores = JSON.parse(localStorage.getItem("nyokaSpeciesScores")) |
 let tuning = JSON.parse(localStorage.getItem("nyokaTuning")) || {
   musicVol: 0.5,
   sfxVol: 0.75,
-  hawkFreq: 2, // 1 = Rare, 2 = Normal, 3 = Relentless
-  mouseSpd: 2  // 1 = Slow, 2 = Normal, 3 = Fast
+  hawkFreq: 2,
+  mouseSpd: 2
 };
 
 let currentSpecies = "boa";
@@ -242,7 +265,6 @@ let musicInterval = null;
 let abilityActiveTicks = 0;
 let abilityCooldownTicks = 0;
 
-// --- Progression & Unlock UI Refresh ---
 function refreshProgressionUI() {
   careerPtsEl.textContent = careerPoints;
 
@@ -287,6 +309,7 @@ applyTuningUI();
 settingsBtn.addEventListener("click", () => {
   isPaused = true;
   settingsModal.classList.remove("hidden");
+  syncLayoutVisibility();
 });
 
 closeSettingsBtn.addEventListener("click", () => {
@@ -295,6 +318,7 @@ closeSettingsBtn.addEventListener("click", () => {
   if (overlay.classList.contains("hidden")) {
     isPaused = false;
   }
+  syncLayoutVisibility();
 });
 
 musicVolSlider.addEventListener("input", e => {
@@ -314,27 +338,23 @@ hawkFreqSlider.addEventListener("input", e => {
 
 mouseSpdSlider.addEventListener("input", e => {
   tuning.mouseSpd = Number(e.target.value);
-  document.getElementById("mouse-spd-val").textContent = ["Slow", "Normal", "Hyper"][tuning.mouseSpd - 1];
+document.getElementById("mouse-spd-val").textContent = ["Slow", "Normal", "Hyper"][tuning.mouseSpd - 1];
 });
-
 // --- Web Audio API Synthesizer ---
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
 function playSound(type) {
-  if (tuning.sfxVol <= 0) return;
-  if (audioCtx.state === "suspended") audioCtx.resume();
-
-  const vol = tuning.sfxVol;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  const now = audioCtx.currentTime;
-
-  if (type === "eat") {
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(420 + combo * 45, now);
-    osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+if (tuning.sfxVol <= 0) return;
+if (audioCtx.state === "suspended") audioCtx.resume();
+const vol = tuning.sfxVol;
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+const now = audioCtx.currentTime;
+if (type === "eat") {
+osc.type = "sine";
+osc.frequency.setValueAtTime(420 + combo * 45, now);
+osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
 gain.gain.setValueAtTime(0.18 * vol, now);
 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
 osc.start(now);
@@ -460,7 +480,6 @@ const sp = SPECIES[currentSpecies];
 abilityActiveTicks = sp.durationTicks;
 abilityCooldownTicks = sp.cooldownTicks;
 playSound("ability");
-// King Cobra: Directional Venom Spit
 if (currentSpecies === "cobra") {
 venomBolts.push({
 x: snake[0].x + dx,
@@ -469,11 +488,9 @@ vx: dx,
 vy: dy
 });
 }
-// Black Mamba: 2x Hyper Dash
 if (currentSpecies === "mamba") {
 restartLoop(Math.floor(DIFFICULTIES[currentDiff].speed * 0.55));
 }
-// Puff Adder (Kifutu): Venom Nova Shockwave (4-tile radius)
 if (currentSpecies === "adder") {
 const hx = snake[0].x;
 const hy = snake[0].y;
@@ -576,7 +593,7 @@ ctx.restore();
 // --- Game Initialization ---
 function getTunedHawkInterval() {
 const base = DIFFICULTIES[currentDiff].baseHawkInterval;
-const multipliers = [1.45, 1.0, 0.65]; // Rare, Normal, Relentless
+const multipliers = [1.45, 1.0, 0.65];
 return Math.round(base * multipliers[tuning.hawkFreq - 1]);
 }
 function initGame() {
@@ -608,6 +625,7 @@ scoreEl.textContent = score;
 comboBadge.classList.add("hidden");
 armorBadge.classList.toggle("hidden", scaleArmorCharges === 0);
 overlay.classList.add("hidden");
+syncLayoutVisibility();
 refreshProgressionUI();
 updateAbilityUI();
 initWeather(settings.weather);
@@ -664,12 +682,11 @@ const tile = getFreeTile();
 const type = Math.random() < 0.4 ? "mouse" : "apple";
 goodFoods.push({ ...tile, type });
 }
-// --- Scurrying Mouse AI (Respects Tuning Slider & Python Freeze) ---
+// --- Scurrying Mouse AI ---
 function updateMovingPrey() {
 const isMagnetActive = currentSpecies === "boa" && abilityActiveTicks > 0;
 const isTitanFrozen = currentSpecies === "python" && abilityActiveTicks > 0;
 if (isMagnetActive || isTitanFrozen) return;
-// Slider: 1 = every 4 ticks (Slow), 2 = every 2 ticks (Normal), 3 = every tick (Hyper)
 const tickMod = tuning.mouseSpd === 1 ? 4 : tuning.mouseSpd === 2 ? 2 : 1;
 if (tickCount % tickMod !== 0) return;
 goodFoods.forEach(f => {
@@ -760,7 +777,6 @@ if (scaleArmorCharges > 0) {
 scaleArmorCharges--;
 armorBadge.classList.add("hidden");
 playSound("armor");
-// Reverse or bounce safely away from walls
 dx = -dx;
 dy = -dy;
 return true;
@@ -782,7 +798,6 @@ restartLoop(DIFFICULTIES[currentDiff].speed);
 abilityCooldownTicks--;
 }
 updateAbilityUI();
-// Emerald Boa Prey Magnet
 if (currentSpecies === "boa" && abilityActiveTicks > 0) {
 goodFoods.forEach(f => {
 const distX = snake[0].x - f.x;
@@ -794,7 +809,6 @@ else if (distY !== 0) f.y += Math.sign(distY);
 });
 }
 updateMovingPrey();
-// King Cobra Venom Bolts
 for (let i = venomBolts.length - 1; i >= 0; i--) {
 const b = venomBolts[i];
 b.x += b.vx;
@@ -823,7 +837,6 @@ venomBolts.splice(i, 1);
 }
 }
 let head = { x: snake[0].x + dx, y: snake[0].y + dy };
-// Portal Warp
 if (portals.length === 2) {
 if (head.x === portals[0].x && head.y === portals[0].y) {
 head = { x: portals[1].x + dx, y: portals[1].y + dy };
@@ -833,7 +846,6 @@ head = { x: portals[0].x + dx, y: portals[0].y + dy };
 playSound("portal");
 }
 }
-// Wall & Self Collision
 if (
 head.x < 0 ||
 head.x >= tileCount ||
@@ -848,7 +860,6 @@ return;
 gameOver("HUNT OVER");
 return;
 }
-// Obstacle Collision
 const obsIndex = obstacles.findIndex(o => o.x === head.x && o.y === head.y);
 if (obsIndex !== -1) {
 if (species.rockBreaker) {
@@ -864,7 +875,6 @@ return;
 }
 }
 snake.unshift(head);
-// Check Good Food
 const goodIdx = goodFoods.findIndex(f => f.x === head.x && f.y === head.y);
 if (goodIdx !== -1) {
 const eaten = goodFoods[goodIdx];
@@ -878,9 +888,7 @@ score += Math.round(basePts * combo * species.foodMultiplier * dashBonus);
 updateScoreUI();
 playSound("eat");
 addGoodFood();
-}
-// Check Poisonous Food
-else if (poisonFoods.some(p => p.x === head.x && p.y === head.y)) {
+} else if (poisonFoods.some(p => p.x === head.x && p.y === head.y)) {
 const poisonIdx = poisonFoods.findIndex(p => p.x === head.x && p.y === head.y);
 poisonFoods.splice(poisonIdx, 1);
 poisonFoods.push(getFreeTile());
@@ -1032,7 +1040,7 @@ ctx.lineTo(centerX - wingSpan, centerY + 6);
 ctx.quadraticCurveTo(centerX - wingSpan, centerY - wingSpan * 0.5, centerX, centerY - wingSpan * 0.35);
 ctx.fill();
 } else if (hawkAttack.strikeFlash > 0) {
-ctx.fillStyle = "rgba(254, 202, 202, 0.75)";
+ctx.fillStyle = `rgba(254, 202, 202, 0.75)`;
 ctx.fillRect(zx, zy, zoneSize, zoneSize);
 }
 }
@@ -1040,7 +1048,6 @@ updateAndDrawWeather(settings.weather);
 }
 function drawRealisticSnake() {
 const species = SPECIES[currentSpecies];
-// Magnet Aura Ring for Boa
 if (currentSpecies === "boa" && abilityActiveTicks > 0) {
 const hx = snake[0].x * gridSize + gridSize / 2;
 const hy = snake[0].y * gridSize + gridSize / 2;
@@ -1051,7 +1058,6 @@ ctx.arc(hx, hy, gridSize * 4.5, 0, Math.PI * 2);
 ctx.stroke();
 ctx.lineWidth = 1;
 }
-// Titan Freeze Ice Tint for Rock Python
 if (currentSpecies === "python" && abilityActiveTicks > 0) {
 ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1111,7 +1117,6 @@ function gameOver(reasonText = "HUNT OVER") {
 clearInterval(gameLoop);
 stopSynthMusic();
 playSound("gameover");
-// Add run score to cumulative Career Points to unlock Apex Species
 careerPoints += score;
 localStorage.setItem("nyokaCareerPoints", careerPoints);
 refreshProgressionUI();
@@ -1121,6 +1126,7 @@ statusText.textContent = reasonText;
 statusText.style.color = "#f87171";
 startBtn.textContent = "Hunt Again";
 overlay.classList.remove("hidden");
+syncLayoutVisibility();
 }
 // --- Input Handling ---
 function setDirection(newDir) {
@@ -1159,12 +1165,12 @@ setDirection(btn.dataset.dir);
 let touchStartX = 0;
 let touchStartY = 0;
 canvas.addEventListener("touchstart", e => {
-touchStartX = e.changedTouches.screenX;
-touchStartY = e.changedTouches.screenY;
+touchStartX = e.changedTouches[0].screenX;
+touchStartY = e.changedTouches[0].screenY;
 }, { passive: true });
 canvas.addEventListener("touchend", e => {
-const diffX = e.changedTouches.screenX - touchStartX;
-const diffY = e.changedTouches.screenY - touchStartY;
+const diffX = e.changedTouches[0].screenX - touchStartX;
+const diffY = e.changedTouches[0].screenY - touchStartY;
 if (Math.abs(diffX) < 20 && Math.abs(diffY) < 20) return;
 if (Math.abs(diffX) > Math.abs(diffY)) {
 setDirection(diffX > 0 ? "right" : "left");
