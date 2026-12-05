@@ -18,7 +18,6 @@ const diffButtons = document.querySelectorAll(".diff-btn");
 const speciesButtons = document.querySelectorAll(".species-btn");
 const dpadButtons = document.querySelectorAll(".dpad-btn[data-dir]");
 
-// Responsive Layout & Keypad Visibility Controls
 const gameContainer = document.querySelector(".game-container");
 const controlsWrapper = document.getElementById("controls-wrapper");
 const padToggleBtn = document.getElementById("pad-toggle-btn");
@@ -26,7 +25,6 @@ const padToggleBtn = document.getElementById("pad-toggle-btn");
 const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 let showOnScreenPad = isTouchDevice;
 
-// Intro & Settings Elements
 const introScreen = document.getElementById("intro-screen");
 const replayIntroBtn = document.getElementById("replay-intro-btn");
 const settingsBtn = document.getElementById("settings-btn");
@@ -63,26 +61,32 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-// --- First-Launch Intro Splash ---
-function playIntroAnimation(force = false) {
-  const hasSeenIntro = localStorage.getItem("nyokaApexIntroSeen");
-  if (!hasSeenIntro || force) {
-    introScreen.classList.remove("hidden", "fade-out");
-    const svg = introScreen.querySelector("svg");
-    svg.replaceWith(svg.cloneNode(true));
+// --- Animated Intro Splash (Plays on EVERY launch on Desktop & Mobile App) ---
+let introTimer = null;
+let introHideTimer = null;
 
-    localStorage.setItem("nyokaApexIntroSeen", "true");
-    setTimeout(() => {
-      introScreen.classList.add("fade-out");
-      setTimeout(() => introScreen.classList.add("hidden"), 600);
-    }, 2600);
-  }
+function playIntroAnimation() {
+  if (introTimer) clearTimeout(introTimer);
+  if (introHideTimer) clearTimeout(introHideTimer);
+
+  introScreen.classList.remove("hidden", "fade-out");
+  const box = introScreen.querySelector(".emblem-box");
+  box.replaceWith(box.cloneNode(true));
+
+  introTimer = setTimeout(() => {
+    introScreen.classList.add("fade-out");
+    introHideTimer = setTimeout(() => introScreen.classList.add("hidden"), 600);
+  }, 2400);
 }
 
-playIntroAnimation(false);
-replayIntroBtn.addEventListener("click", () => playIntroAnimation(true));
+// Run automatically on every page/app load and whenever the app is restored
+playIntroAnimation();
+replayIntroBtn.addEventListener("click", playIntroAnimation);
+window.addEventListener("pageshow", e => {
+  if (e.persisted) playIntroAnimation();
+});
 
-// --- Species Definitions (3 Starter + 2 Unlockable Apex) ---
+// --- Species Definitions ---
 const SPECIES = {
   boa: {
     shortName: "Boa",
@@ -171,7 +175,6 @@ const SPECIES = {
   }
 };
 
-// Terrain Themes & Difficulty Configurations
 const DIFFICULTIES = {
   easy: {
     speed: 130,
@@ -337,7 +340,7 @@ hawkFreqSlider.addEventListener("input", e => {
 });
 
 mouseSpdSlider.addEventListener("input", e => {
-  tuning.mouseSpd = Number(e.target.value);
+tuning.mouseSpd = Number(e.target.value);
 document.getElementById("mouse-spd-val").textContent = ["Slow", "Normal", "Hyper"][tuning.mouseSpd - 1];
 });
 // --- Web Audio API Synthesizer ---
@@ -519,11 +522,11 @@ abilityNameEl.textContent = sp.abilityName;
 if (abilityActiveTicks > 0 && sp.durationTicks > 1) {
 abilityBtn.disabled = true;
 abilityBtn.classList.add("active-now");
-abilityStatusEl.textContent = `ACTIVE (${abilityActiveTicks})`;
+abilityStatusEl.textContent = 'ACTIVE (${abilityActiveTicks})';
 } else if (abilityCooldownTicks > 0) {
 abilityBtn.disabled = true;
 abilityBtn.classList.remove("active-now");
-abilityStatusEl.textContent = `Cooldown ${Math.ceil(abilityCooldownTicks / 10)}s`;
+abilityStatusEl.textContent = 'Cooldown ${Math.ceil(abilityCooldownTicks / 10)}s';
 } else {
 abilityBtn.disabled = false;
 abilityBtn.classList.remove("active-now");
@@ -918,7 +921,7 @@ draw();
 function updateScoreUI() {
 scoreEl.textContent = score;
 if (combo > 1) {
-comboBadge.textContent = `x${combo}`;
+comboBadge.textContent = `${combo}x`;
 comboBadge.classList.remove("hidden");
 } else {
 comboBadge.classList.add("hidden");
@@ -1040,7 +1043,7 @@ ctx.lineTo(centerX - wingSpan, centerY + 6);
 ctx.quadraticCurveTo(centerX - wingSpan, centerY - wingSpan * 0.5, centerX, centerY - wingSpan * 0.35);
 ctx.fill();
 } else if (hawkAttack.strikeFlash > 0) {
-ctx.fillStyle = `rgba(254, 202, 202, 0.75)`;
+ctx.fillStyle = "rgba(254, 202, 202, 0.75)";
 ctx.fillRect(zx, zy, zoneSize, zoneSize);
 }
 }
