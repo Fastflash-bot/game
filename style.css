@@ -14,9 +14,9 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  padding: 8px;
-  touch-action: none;
+  min-height: 100dvh;
+  padding: 12px;
+  touch-action: manipulation;
 }
 
 /* --- First-Launch Animated Intro --- */
@@ -34,10 +34,6 @@ body {
 .intro-overlay.fade-out {
   opacity: 0;
   pointer-events: none;
-}
-
-.intro-overlay.hidden {
-  display: none;
 }
 
 .emblem-box {
@@ -103,17 +99,9 @@ body {
   animation: fadeIn 0.7s ease 1.5s forwards;
 }
 
-@keyframes drawStroke {
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes slideUp {
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeIn {
-  to { opacity: 1; }
-}
+@keyframes drawStroke { to { stroke-dashoffset: 0; } }
+@keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { to { opacity: 1; } }
 
 /* --- Top HUD & Ability Bar --- */
 .top-bar {
@@ -121,8 +109,8 @@ body {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  max-width: 400px;
-  margin-bottom: 6px;
+  max-width: 420px;
+  margin-bottom: 8px;
 }
 
 .stats {
@@ -144,7 +132,7 @@ body {
   font-size: 0.75rem;
 }
 
-#combo-badge.hidden, .armor-badge.hidden { display: none; }
+.hidden { display: none !important; }
 
 .audio-controls {
   display: flex;
@@ -155,29 +143,35 @@ body {
   background: #1e293b;
   border: 1px solid #334155;
   color: #fff;
-  padding: 5px 8px;
-  border-radius: 6px;
+  padding: 6px 9px;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.icon-btn.active-toggle {
+  border-color: #38bdf8;
+  background: #0f2942;
 }
 
 .ability-bar {
   display: flex;
   gap: 6px;
   width: 100%;
-  max-width: 400px;
-  margin-bottom: 8px;
+  max-width: 420px;
+  margin-bottom: 10px;
 }
 
 .ability-btn {
   flex: 1;
-  padding: 6px 10px;
+  padding: 8px 12px;
   background: linear-gradient(90deg, #0284c7, #6366f1);
   border: 1px solid #38bdf8;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #fff;
   font-weight: bold;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   cursor: pointer;
 }
 
@@ -197,79 +191,87 @@ body {
   background: #78350f;
   border: 1px solid #f59e0b;
   color: #fde047;
-  padding: 5px 10px;
-  border-radius: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
   font-size: 0.82rem;
   font-weight: bold;
+  display: flex;
+  align-items: center;
 }
 
-/* --- Canvas & Overlays --- */
+/* --- Canvas & Responsive Menu Container --- */
 .game-container {
   position: relative;
   width: 100%;
-  max-width: 400px;
-  aspect-ratio: 1 / 1;
+  max-width: 420px;
 }
 
 canvas {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1 / 1;
   background-color: #141e30;
   border: 3px solid #334155;
-  border-radius: 10px;
+  border-radius: 12px;
   display: block;
+  touch-action: none;
+}
+
+/* Let menu flow naturally so mobile never clips top or bottom */
+.game-container.menu-open canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0.2;
+  pointer-events: none;
 }
 
 #overlay, #settings-modal {
-  position: absolute;
-  inset: 0;
-  background: rgba(11, 17, 32, 0.95);
-  border-radius: 10px;
+  position: relative;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.96);
+  border: 2px solid #334155;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 12px;
-  text-align: center;
-  gap: 6px;
-  overflow-y: auto;
+  align-items: stretch;
+  padding: 16px;
+  gap: 10px;
+  z-index: 10;
 }
-
-#overlay.hidden, #settings-modal.hidden { display: none; }
 
 .title-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
 }
 
 #overlay h2 {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
+  letter-spacing: 0.5px;
   color: #38bdf8;
 }
 
 .career-pill {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   background: #1e293b;
   border: 1px solid #facc15;
   color: #fde047;
-  padding: 3px 8px;
-  border-radius: 12px;
+  padding: 4px 10px;
+  border-radius: 14px;
 }
 
 .section-label {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.8px;
   color: #94a3b8;
-  align-self: flex-start;
+  margin-top: 2px;
 }
 
 .species-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
   width: 100%;
 }
 
@@ -277,43 +279,49 @@ canvas {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 5px 8px;
+  gap: 8px;
+  padding: 9px 12px;
   background: #1e293b;
   border: 1.5px solid #334155;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #e2e8f0;
   cursor: pointer;
   text-align: left;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .species-btn strong {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.88rem;
+  margin-bottom: 2px;
 }
 
 .species-btn small {
   display: block;
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   color: #94a3b8;
+  line-height: 1.25;
 }
 
 .species-btn.locked {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
 .lock-tag {
   color: #facc15;
-  font-size: 0.68rem;
+  font-size: 0.74rem;
+  margin-left: 4px;
 }
 
 .record-pill {
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   background: #0f172a;
   color: #facc15;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
   font-weight: bold;
+  white-space: nowrap;
 }
 
 .species-btn.active {
@@ -321,21 +329,25 @@ canvas {
   background: #14332a;
 }
 
+.species-btn.active small {
+  color: #86efac;
+}
+
 .difficulty-group {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
 }
 
 .diff-btn {
   flex: 1;
-  padding: 5px;
-  font-size: 0.74rem;
+  padding: 9px 6px;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #cbd5e1;
   background-color: #1e293b;
   border: 1.5px solid #334155;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -346,36 +358,42 @@ canvas {
 }
 
 .primary-btn {
-  padding: 8px 24px;
-  font-size: 0.9rem;
+  width: 100%;
+  padding: 12px 24px;
+  font-size: 1rem;
   font-weight: bold;
   color: #0b1120;
   background-color: #4ade80;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  margin-top: 2px;
+  margin-top: 4px;
+}
+
+.primary-btn:hover {
+  background-color: #22c55e;
 }
 
 /* --- Settings Sliders --- */
 #settings-modal h3 {
   color: #38bdf8;
-  margin-bottom: 6px;
+  text-align: center;
+  margin-bottom: 4px;
 }
 
 .slider-group {
   width: 100%;
   text-align: left;
   background: #1e293b;
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 0.8rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.84rem;
 }
 
 .slider-group label {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .slider-group input[type="range"] {
@@ -383,35 +401,35 @@ canvas {
   accent-color: #4ade80;
 }
 
-/* --- Mobile Controls --- */
+/* --- Contextual Mobile Controls --- */
 .controls-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
-  margin-top: 8px;
+  gap: 28px;
+  margin-top: 14px;
 }
 
 .dpad-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .dpad-middle {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
 .dpad-btn {
-  width: 46px;
-  height: 40px;
+  width: 52px;
+  height: 46px;
   background: #1e293b;
   border: 2px solid #334155;
-  border-radius: 10px;
+  border-radius: 12px;
   color: #f8fafc;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   cursor: pointer;
 }
 
@@ -421,21 +439,23 @@ canvas {
 }
 
 .action-pad-btn {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   background: radial-gradient(circle, #0284c7, #1e3a8a);
   border: 3px solid #38bdf8;
   color: #fff;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: bold;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
 }
 
 .action-pad-btn span {
-  font-size: 0.6rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.5px;
 }
