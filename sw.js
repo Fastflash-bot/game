@@ -1,4 +1,4 @@
-const CACHE_NAME = "nyoka-apex-v1";
+const CACHE_NAME = "nyoka-apex-v2";
 const ASSETS = [
   "./",
   "./index.html",
